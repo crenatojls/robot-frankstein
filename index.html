@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Robot Frankstein 4L 10/10/5/10 Conferência</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f172a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Robot Frankstein">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style>
+:root{
+  --bg:#0f172a;
+  --card:#111827;
+  --text:#e5e7eb;
+  --muted:#94a3b8;
+  --accent:#38bdf8;
+  --border:#334155;
+  --green:#22c55e;
+  --yellow:#eab308;
+  --red:#ef4444;
+  --dark:#020617;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+  padding:12px;
+}
+h2{
+  margin:8px 0 4px;
+  font-size:22px;
+}
+h3{
+  margin:8px 0;
+}
+p{
+  color:var(--muted);
+  font-size:14px;
+  line-height:1.35;
+}
+.card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:12px;
+  margin:10px 0;
+}
+textarea{
+  width:100%;
+  height:210px;
+  background:var(--dark);
+  color:#fff;
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:10px;
+  font-size:14px;
+}
+button{
+  width:100%;
+  display:block;
+  padding:12px;
+  margin-top:8px;
+  border:0;
+  border-radius:12px;
+  background:var(--accent);
+  color:#00111f;
+  font-weight:bold;
+  font-size:15px;
+  text-align:center;
+}
+button.secondary{
+  background:#cbd5e1;
+}
+button.green{
+  background:var(--green);
+  color:#fff;
+}
+input[type=file]{
+  display:inline-block;
+}
+pre{
+  white-space:pre-wrap;
+  word-break:break-word;
+  background:var(--dark);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:10px;
+  max-height:650px;
+  overflow:auto;
+  font-size:13px;
+  line-height:1.45;
+}
+.grid{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:8px;
+}
+.badge{
+  padding:10px;
+  border-radius:12px;
+  font-weight:bold;
+  text-align:center;
+  margin-top:10px;
+}
+.greenBadge{
+  background:#052e16;
+  color:#86efac;
+  border:1px solid #166534;
+}
+.yellowBadge{
+  background:#422006;
+  color:#fde047;
+  border:1px solid #a16207;
+}
+.redBadge{
+  background:#450a0a;
+  color:#fca5a5;
+  border:1px solid #b91c1c;
+}
+.small{
+  font-size:12px;
+  color:var(--muted);
+}
+.kpi{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+}
+.kpi div{
+  background:var(--dark);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:10px;
+  text-align:center;
+}
+.kpi strong{
+  display:block;
+  font-size:18px;
+  color:#fff;
+}
+
+.fileRow{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-bottom:10px;
+  flex-wrap:wrap;
+}
+
+.fileName{
+  font-size:14px;
+  color:#e5e7eb;
+}
+
+@media(min-width:700px){
+  .grid{grid-template-columns:1fr 1fr}
+  .kpi{grid-template-columns:repeat(4,1fr)}
+}
+</style>
+</head>
+<body>
+
+<h2>Robot Frankstein 4L — 10/10/5/10 — Conferência 14/15</h2>
+<p>
+Versão HTML mobile fiel ao cérebro do <b>robot_frankstein_4l.py</b>:
+lê o histórico, aprende estruturas 15 pelas 4 linhas, usa janelas estatísticas corretas por linha, escolhe a base 15,
+monta os grupos 1/2/3 com essa base, completa os grupos 4/5 e gera os 14 jogos.
+Não grava memória JSON: toda vez ele aprende do zero. Versão com janelas L1=10 | L2=10 | L3=5 | L4=10.
+</p>
+
+<div class="card">
+  <div class="fileRow">
+    <input type="file" id="fileInput" >
+    <span id="fileStatus" class="fileName">Nenhum arquivo selecionado</span>
+  </div>
+
+  <textarea id="txt" placeholder="Cole o histórico aqui...
+3680 - 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15"></textarea>
+</div>
+
+<div class="card">
+  <div class="grid">
+    <button class="green" onclick="gerar()">Estudar e Gerar Frankstein</button>
+    <button onclick="backtest()">Backtest</button>
+    <button class="secondary" onclick="copiarJogos()">Copiar Jogos</button>
+    <button class="secondary" onclick="baixarJogos()">Exportar Jogos TXT</button>
+  </div>
+  <div id="status" class="badge yellowBadge">Aguardando histórico...</div>
+</div>
+
+<div class="card">
+  <h3>Resumo</h3>
+  <div class="kpi">
+    <div><span class="small">Concursos</span><strong id="kConc">0</strong></div>
+    <div><span class="small">Alvo</span><strong id="kAlvo">-</strong></div>
+    <div><span class="small">Estrutura</span><strong id="kEstr">-</strong></div>
+    <div><span class="small">Jogos</span><strong id="kJogos">0</strong></div>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Relatório</h3>
+  <pre id="out">Aguardando histórico...</pre>
+</div>
+
+<div class="card">
+  <h3>Jogos para exportar</h3>
+  <p class="small">Sem numeração “Jogo 1”, “Jogo 2”. Apenas as dezenas, linha por linha.</p>
+  <pre id="jogosOut"></pre>
+</div>
+
+<script>
+const UNIVERSO = Array.from({length:25},(_,i)=>i+1);
+const MODOS = ["fortes","fracas","recentes","alternadas","meio"];
+const JANELAS_POR_LINHA = {
+  1: 10, // L1: repetidas / presentes
+  2: 10, // L2: novas do último concurso
+  3: 5, // L3: ausentes nos dois últimos concursos
+  4: 10 // L4: caídas do penúltimo concurso
+};
+let memoria = {};
+let ultimoJogosTexto = "";
+
+document.addEventListener("DOMContentLoaded", function(){
+  const input = document.getElementById("fileInput");
+
+  if(input){
+    input.addEventListener("change", function(e){
+      const file = e.target.files[0];
+
+      if(!file){
+        setStatus("Nenhum ficheiro selecionado.", "yellow");
+        return;
+      }
+
+      const reader = new FileReader();
+
+      reader.onload = function(event){
+        document.getElementById("txt").value = event.target.result || "";
+
+        const fileStatus = document.getElementById("fileStatus");
+        if(fileStatus){
+          fileStatus.textContent = file.name + " carregado";
+        }
+
+        setStatus("Ficheiro carregado. Histórico colocado no campo de texto.", "green");
+      };
+
+      reader.onerror = function(){
+        setStatus("Erro ao ler ficheiro.", "red");
+      };
+
+      reader.readAsText(file, "UTF-8");
+    });
+  }
+});
+
+
+
+
+function setStatus(msg,tipo="yellow"){
+  const s=document.getElementById("status");
+  s.textContent=msg;
+  s.className="badge " + (tipo==="green"?"greenBadge":tipo==="red"?"redBadge":"yellowBadge");
+}
+
+function fmt(nums){
+  return [...nums].sort((a,b)=>a-b).map(x=>String(x).padStart(2,"0")).join(" ");
+}
+
+function estruturaToStr(e){
+  return "(" + e.join(", ") + ")";
+}
+
+function parseEstrutura(txt){
+  return txt.replace(/[() ]/g,"").split(",").filter(Boolean).map(Number);
+}
+
+function chaveEstrutura(e){
+  return estruturaToStr(e);
+}
+
+function addCount(obj,key,val=1){
+  obj[key]=(obj[key]||0)+val;
+}
+
+function parseLinha(linha){
+  linha = (linha||"").trim();
+  if(!linha) return null;
+  if(linha.includes("-")) linha = linha.split("-").slice(1).join("-");
+  let achados = linha.match(/\d+/g) || [];
+  let nums = [];
+  for(let x of achados){
+    let n = parseInt(x,10);
+    if(n>=1 && n<=25 && !nums.includes(n)) nums.push(n);
+  }
+  nums.sort((a,b)=>a-b);
+  return nums.length===15 ? nums : null;
+}
+
+function lerHistorico(){
+  let texto = document.getElementById("txt").value || "";
+  let linhas = texto.split(/\r?\n/);
+  let hist = [];
+  for(let l of linhas){
+    let p = parseLinha(l);
+    if(p) hist.push(p);
+  }
+  if(hist.length < 120) throw new Error("Histórico insuficiente. Use pelo menos 120 concursos válidos.");
+  return hist;
+}
+
+function repeticao(a,b){
+  let sb = new Set(b);
+  return a.filter(x=>sb.has(x)).length;
+}
+
+function formar4Linhas(hist,idx){
+  let pen = hist[idx-2];
+  let ult = hist[idx-1];
+  let sp = new Set(pen);
+  let su = new Set(ult);
+  let l1 = pen.filter(x=>su.has(x)).sort((a,b)=>a-b);
+  let l2 = ult.filter(x=>!sp.has(x)).sort((a,b)=>a-b);
+  let l3 = UNIVERSO.filter(x=>!sp.has(x) && !su.has(x)).sort((a,b)=>a-b);
+  let l4 = pen.filter(x=>!su.has(x)).sort((a,b)=>a-b);
+  return [l1,l2,l3,l4];
+}
+
+function detectarCenario(hist,idx){
+  let linhas = formar4Linhas(hist,idx);
+  return {
+    rep_ult: repeticao(hist[idx-2],hist[idx-1]),
+    rep_ant: repeticao(hist[idx-3],hist[idx-2]),
+    l1: linhas[0].length,
+    l2: linhas[1].length,
+    l3: linhas[2].length,
+    l4: linhas[3].length
+  };
+}
+
+function chaveCenario(hist,idx){
+  let c = detectarCenario(hist,idx);
+  return `RU${c.rep_ult}_RA${c.rep_ant}_L${c.l1}-${c.l2}-${c.l3}-${c.l4}`;
+}
+
+function distanciaCenario(a,b){
+  return Math.abs(a.rep_ult-b.rep_ult)*5 +
+         Math.abs(a.rep_ant-b.rep_ant)*3 +
+         Math.abs(a.l1-b.l1) +
+         Math.abs(a.l2-b.l2) +
+         Math.abs(a.l3-b.l3) +
+         Math.abs(a.l4-b.l4);
+}
+
+function buscarCenariosEquivalentes(hist,idxAtual,limite=80){
+  let atual = detectarCenario(hist,idxAtual);
+  let dist = [];
+  for(let idx=30; idx<idxAtual; idx++){
+    let antigo = detectarCenario(hist,idx);
+    dist.push([distanciaCenario(atual,antigo),idx]);
+  }
+  dist.sort((a,b)=>a[0]-b[0]);
+  return dist.slice(0,limite).map(x=>x[1]);
+}
+
+function frequencia(hist,idx,janela){
+  let c = {};
+  for(let d=1; d<=25; d++) c[d]=0;
+  let ini = Math.max(0,idx-janela);
+  for(let i=ini; i<idx; i++){
+    for(let d of hist[i]) c[d]=(c[d]||0)+1;
+  }
+  return c;
+}
+
+function atraso(hist,idx,dezena){
+  let a = 0;
+  for(let i=idx-1; i>=0; i--){
+    if(hist[i].includes(dezena)) return a;
+    a++;
+  }
+  return a;
+}
+
+function ordenarLinha(hist,idx,dezenas,modo,linhaId=1){
+  let janela = JANELAS_POR_LINHA[linhaId] || 8;
+  let freq = frequencia(hist,idx,janela);
+  let arr = [...dezenas];
+
+  if(modo==="fortes"){
+    return arr.sort((a,b)=> (freq[b]-freq[a]) || (a-b));
+  }
+  if(modo==="fracas"){
+    return arr.sort((a,b)=> (freq[a]-freq[b]) || (a-b));
+  }
+  if(modo==="recentes"){
+    return arr.sort((a,b)=> (atraso(hist,idx,a)-atraso(hist,idx,b)) || (freq[b]-freq[a]));
+  }
+  if(modo==="alternadas"){
+    let fortes = [...dezenas].sort((a,b)=> (freq[b]-freq[a]) || (a-b));
+    let fracas = [...dezenas].sort((a,b)=> (freq[a]-freq[b]) || (a-b));
+    let r = [];
+    let m = Math.max(fortes.length,fracas.length);
+    for(let i=0;i<m;i++){
+      if(i<fortes.length && !r.includes(fortes[i])) r.push(fortes[i]);
+      if(i<fracas.length && !r.includes(fracas[i])) r.push(fracas[i]);
+    }
+    return r;
+  }
+  if(modo==="meio"){
+    let base = [...dezenas].sort((a,b)=> (freq[a]-freq[b]) || (a-b));
+    let meio = Math.floor(base.length/2);
+    let r = [];
+    for(let i=0;i<base.length;i++){
+      let p1 = meio-i, p2 = meio+i;
+      if(p1>=0 && p1<base.length && !r.includes(base[p1])) r.push(base[p1]);
+      if(p2>=0 && p2<base.length && !r.includes(base[p2])) r.push(base[p2]);
+    }
+    return r;
+  }
+  return arr;
+}
+
+function melhorModoParaLinha(hist,idx,linha,vencedoras,linhaId=1){
+  let setV = new Set(vencedoras);
+  let melhorModo = "fortes";
+  let melhorScore = -1;
+  for(let modo of MODOS){
+    let ord = ordenarLinha(hist,idx,linha,modo,linhaId);
+    let score = 0;
+    for(let pos=0; pos<ord.length; pos++){
+      if(setV.has(ord[pos])) score += 100 - pos;
+    }
+    if(score > melhorScore){
+      melhorScore = score;
+      melhorModo = modo;
+    }
+  }
+  return melhorModo;
+}
+
+function estrutura15DoConcurso(hist,idx){
+  let linhas = formar4Linhas(hist,idx);
+  let res = new Set(hist[idx]);
+  return linhas.map(linha => linha.filter(x=>res.has(x)).length);
+}
+
+function aprenderAte(hist,limiteIdx,mostrarProgresso=false){
+  let estruturas15 = {};
+  let estruturas15PorCenario = {};
+  let modosPorEstrutura15 = {};
+
+  for(let idx=30; idx<limiteIdx; idx++){
+    let linhas = formar4Linhas(hist,idx);
+    let resultado = new Set(hist[idx]);
+    let cenario = chaveCenario(hist,idx);
+    let e15 = estrutura15DoConcurso(hist,idx);
+    let k15 = chaveEstrutura(e15);
+
+    addCount(estruturas15,k15,1);
+
+    if(!estruturas15PorCenario[cenario]) estruturas15PorCenario[cenario]={};
+    addCount(estruturas15PorCenario[cenario],k15,1);
+
+    if(!modosPorEstrutura15[k15]) modosPorEstrutura15[k15]=[{}, {}, {}, {}];
+
+    for(let li=0; li<4; li++){
+      let vencedorasLinha = linhas[li].filter(x=>resultado.has(x));
+      let modo = melhorModoParaLinha(hist,idx,linhas[li],vencedorasLinha,li+1);
+      addCount(modosPorEstrutura15[k15][li],modo,1);
+    }
+  }
+
+  return {
+    tipo:"base15_4l",
+    estruturas15,
+    estruturas15_por_cenario: estruturas15PorCenario,
+    modos_por_estrutura15: modosPorEstrutura15
+  };
+}
+
+function escolherEstrutura15(hist,idx,mem){
+  let cenarios = buscarCenariosEquivalentes(hist,idx,80);
+  let score = {};
+
+  for(let k in mem.estruturas15){
+    let e = parseEstrutura(k);
+    addCount(score,chaveEstrutura(e),mem.estruturas15[k]*0.25);
+  }
+
+  for(let cidx of cenarios){
+    let ck = chaveCenario(hist,cidx);
+    let local = mem.estruturas15_por_cenario[ck] || {};
+    for(let k in local){
+      let e = parseEstrutura(k);
+      addCount(score,chaveEstrutura(e),local[k]*2.0);
+    }
+  }
+
+  let linhas = formar4Linhas(hist,idx);
+  let candidatos = [];
+
+  for(let k in score){
+    let e = parseEstrutura(k);
+    if(e.reduce((a,b)=>a+b,0)===15 && e.every((v,i)=>v<=linhas[i].length)){
+      candidatos.push([score[k],e]);
+    }
+  }
+
+  if(candidatos.length){
+    candidatos.sort((a,b)=> b[0]-a[0]);
+    return candidatos[0][1];
+  }
+
+  let tamanhos = linhas.map(x=>x.length);
+  let e = tamanhos.map(t=>Math.min(t,Math.round(15*t/25)));
+
+  while(e.reduce((a,b)=>a+b,0)>15){
+    let j = e.indexOf(Math.max(...e));
+    e[j] -= 1;
+  }
+  while(e.reduce((a,b)=>a+b,0)<15){
+    let diffs = tamanhos.map((t,i)=>t-e[i]);
+    let j = diffs.indexOf(Math.max(...diffs));
+    e[j] += 1;
+  }
+  return e;
+}
+
+function modosParaEstrutura15(estrutura,mem){
+  let chave = chaveEstrutura(estrutura);
+  let dados = mem.modos_por_estrutura15[chave];
+  if(!dados) return ["fortes","fortes","fortes","fortes"];
+
+  let modos = [];
+  for(let cont of dados){
+    let entries = Object.entries(cont);
+    if(entries.length){
+      entries.sort((a,b)=>b[1]-a[1]);
+      modos.push(entries[0][0]);
+    }else{
+      modos.push("fortes");
+    }
+  }
+  return modos;
+}
+
+function escolherBase15(hist,idx,mem){
+  let estrutura = escolherEstrutura15(hist,idx,mem);
+  let modos = modosParaEstrutura15(estrutura,mem);
+  let linhas = formar4Linhas(hist,idx);
+  let base15 = [];
+  let detalhes = [];
+
+  for(let li=0; li<4; li++){
+    let ord = ordenarLinha(hist,idx,linhas[li],modos[li],li+1);
+    let qtd = estrutura[li];
+    for(let d of ord.slice(0,qtd)){
+      if(!base15.includes(d)){
+        base15.push(d);
+        detalhes.push([d,li+1,modos[li]]);
+      }
+    }
+  }
+
+  if(base15.length < 15){
+    let extras = [];
+    for(let li=0; li<4; li++){
+      let ord = ordenarLinha(hist,idx,linhas[li],modos[li],li+1);
+      for(let d of ord){
+        if(!base15.includes(d)) extras.push([d,li+1,modos[li]]);
+      }
+    }
+    for(let [d,li,modo] of extras){
+      if(!base15.includes(d)){
+        base15.push(d);
+        detalhes.push([d,li,modo]);
+      }
+      if(base15.length>=15) break;
+    }
+  }
+
+  return {
+    base15: base15.slice(0,15).sort((a,b)=>a-b),
+    detalhes: detalhes.slice(0,15),
+    estrutura,
+    modos
+  };
+}
+
+function montarGrupos(hist,base15,idx,modos){
+  let baseOrdenada = [...base15].sort((a,b)=>a-b);
+  let grupo1 = baseOrdenada.slice(0,5).sort((a,b)=>a-b);
+  let grupo2 = baseOrdenada.slice(5,10).sort((a,b)=>a-b);
+  let grupo3 = baseOrdenada.slice(10,15).sort((a,b)=>a-b);
+
+  let linhas = formar4Linhas(hist,idx);
+  let complemento = [];
+  let detalhesComp = [];
+
+  for(let li=0; li<4; li++){
+    let ord = ordenarLinha(hist,idx,linhas[li],modos[li],li+1);
+    for(let d of ord){
+      if(!base15.includes(d) && !complemento.includes(d)){
+        complemento.push(d);
+        detalhesComp.push([d,li+1,modos[li]+"_complemento"]);
+      }
+      if(complemento.length>=10) break;
+    }
+    if(complemento.length>=10) break;
+  }
+
+  while(complemento.length<10){
+    for(let d of UNIVERSO){
+      if(!base15.includes(d) && !complemento.includes(d)){
+        complemento.push(d);
+        detalhesComp.push([d,0,"complemento"]);
+      }
+      if(complemento.length>=10) break;
+    }
+  }
+
+  let grupo4 = complemento.slice(0,5).sort((a,b)=>a-b);
+  let grupo5 = complemento.slice(5,10).sort((a,b)=>a-b);
+
+  return {
+    grupos:[grupo1,grupo2,grupo3,grupo4,grupo5],
+    detalhesComp
+  };
+}
+
+function gerarJogos(grupos){
+  let jogos = [];
+  for(let a=0;a<5;a++){
+    for(let b=a+1;b<5;b++){
+      for(let c=b+1;c<5;c++){
+        let jogo = [...grupos[a],...grupos[b],...grupos[c]].slice(0,15).sort((x,y)=>x-y);
+        jogos.push(jogo);
+      }
+    }
+  }
+
+  let j11 = [...grupos[0].slice(0,3),...grupos[1].slice(0,3),...grupos[2].slice(0,3),...grupos[3].slice(0,3),...grupos[4].slice(0,3)];
+  let j12 = [...grupos[0].slice(2,5),...grupos[1].slice(2,5),...grupos[2].slice(2,5),...grupos[3].slice(2,5),...grupos[4].slice(2,5)];
+  let j13 = [...grupos[0].slice(0,2),...grupos[1].slice(1,4),...grupos[2].slice(0,4),...grupos[3].slice(1,4),...grupos[4].slice(0,3)];
+  let j14 = [...grupos[0].slice(1,4),...grupos[1].slice(0,4),...grupos[2].slice(1,3),...grupos[3].slice(0,3),...grupos[4].slice(1,4)];
+
+  for(let j of [j11,j12,j13,j14]){
+    jogos.push(j.slice(0,15).sort((a,b)=>a-b));
+  }
+  return jogos.slice(0,14);
+}
+
+function melhorPontuacao(jogos,resultado){
+  let r = new Set(resultado);
+  let melhor = 0;
+  for(let j of jogos){
+    let pts = j.filter(x=>r.has(x)).length;
+    if(pts>melhor) melhor=pts;
+  }
+  return melhor;
+}
+
+function prepararGeracao(hist){
+  setStatus("Estudando histórico do zero... aguarde.", "yellow");
+  memoria = aprenderAte(hist,hist.length);
+  let idx = hist.length;
+  let escolha = escolherBase15(hist,idx,memoria);
+  let montagem = montarGrupos(hist,escolha.base15,idx,escolha.modos);
+  let jogos = gerarJogos(montagem.grupos);
+  return {idx, escolha, montagem, jogos};
+}
+
+function gerar(){
+  try{
+    let hist = lerHistorico();
+    setStatus("Estudando histórico do zero...", "yellow");
+
+    setTimeout(()=>{
+      try{
+        let r = prepararGeracao(hist);
+        let linhas = formar4Linhas(hist,r.idx);
+
+        document.getElementById("kConc").textContent = hist.length;
+        document.getElementById("kAlvo").textContent = r.idx + 1;
+        document.getElementById("kEstr").textContent = estruturaToStr(r.escolha.estrutura);
+        document.getElementById("kJogos").textContent = r.jogos.length;
+
+        let rel = [];
+        rel.push("================================================================================");
+        rel.push("ROBOT FRANKSTEIN 4L — AUTO-DESCOBERTA BASE 15");
+        rel.push("================================================================================");
+        rel.push("");
+        rel.push("Concurso alvo: " + (r.idx + 1));
+        rel.push("Estrutura base 15 aprendida: " + estruturaToStr(r.escolha.estrutura));
+        rel.push("Modos usados: " + JSON.stringify(r.escolha.modos));
+        rel.push("Janelas estatísticas por linha: L1=10 | L2=10 | L3=5 | L4=10");
+        rel.push("");
+        rel.push("4 LINHAS ATUAIS");
+        rel.push("L1: " + fmt(linhas[0]));
+        rel.push("L2: " + fmt(linhas[1]));
+        rel.push("L3: " + fmt(linhas[2]));
+        rel.push("L4: " + fmt(linhas[3]));
+        rel.push("");
+        rel.push("BASE 15 — GRUPOS 1, 2 E 3");
+        rel.push(fmt(r.escolha.base15));
+        rel.push("");
+        rel.push("GRUPOS");
+        r.montagem.grupos.forEach((g,i)=>rel.push("Grupo " + (i+1) + ": " + fmt(g)));
+        rel.push("");
+        rel.push("ESCOLHAS BASE 15");
+        for(let [d,li,modo] of r.escolha.detalhes){
+          rel.push(String(d).padStart(2,"0") + " | L" + li + " | " + modo);
+        }
+        rel.push("");
+        rel.push("COMPLEMENTOS GRUPOS 4 E 5");
+        for(let [d,li,modo] of r.montagem.detalhesComp){
+          let origem = li ? "L"+li : "COMPLEMENTO";
+          rel.push(String(d).padStart(2,"0") + " | " + origem + " | " + modo);
+        }
+        rel.push("");
+        rel.push("14 JOGOS FRANKSTEIN");
+        r.jogos.forEach((j,i)=>rel.push("Jogo " + String(i+1).padStart(2,"0") + ": " + fmt(j)));
+
+        ultimoJogosTexto = r.jogos.map(j=>fmt(j)).join("\n");
+
+        document.getElementById("out").textContent = rel.join("\n");
+        document.getElementById("jogosOut").textContent = ultimoJogosTexto;
+
+        setStatus("Estudo concluído. Jogos gerados.", "green");
+      }catch(e){
+        setStatus("Erro: " + e.message, "red");
+      }
+    },80);
+
+  }catch(e){
+    setStatus("Erro: " + e.message, "red");
+  }
+}
+
+function backtest(){
+  try{
+    let hist = lerHistorico();
+    setStatus("Fazendo backtest honesto com conferência de 14/15...", "yellow");
+
+    setTimeout(()=>{
+      try{
+        let total = {};
+        let linhasLog = [];
+        let eventos15 = [];
+        let eventos14 = [];
+        let inicio = 120;
+
+        for(let idx=inicio; idx<hist.length; idx++){
+          let hprefix = hist.slice(0,idx);
+
+          // Backtest honesto:
+          // aprende somente com concursos anteriores ao concurso testado.
+          let memLocal = aprenderAte(hprefix,hprefix.length);
+
+          let escolha = escolherBase15(hprefix,hprefix.length,memLocal);
+          let montagem = montarGrupos(hprefix,escolha.base15,hprefix.length,escolha.modos);
+          let jogos = gerarJogos(montagem.grupos);
+          let melhor = melhorPontuacao(jogos,hist[idx]);
+
+          total[melhor]=(total[melhor]||0)+1;
+
+          let jogoVencedor = null;
+          let rset = new Set(hist[idx]);
+          for(let ji=0; ji<jogos.length; ji++){
+            let pts = jogos[ji].filter(x=>rset.has(x)).length;
+            if(pts === melhor){
+              jogoVencedor = {numero:ji+1, jogo:jogos[ji], pontos:pts};
+              break;
+            }
+          }
+
+          if(melhor === 15){
+            eventos15.push(
+              "15 PONTOS | Concurso " + (idx+1) +
+              " | jogo=" + String(jogoVencedor.numero).padStart(2,"0") +
+              " | estrutura_base15=" + estruturaToStr(escolha.estrutura) +
+              " | modos=" + JSON.stringify(escolha.modos) +
+              "\nResultado: " + fmt(hist[idx]) +
+              "\nJogo:      " + fmt(jogoVencedor.jogo) +
+              "\nGrupos:\n" + montagem.grupos.map((g,i)=>"Grupo "+(i+1)+": "+fmt(g)).join("\n")
+            );
+          }
+
+          if(melhor === 14){
+            eventos14.push(
+              "14 PONTOS | Concurso " + (idx+1) +
+              " | jogo=" + String(jogoVencedor.numero).padStart(2,"0") +
+              " | estrutura_base15=" + estruturaToStr(escolha.estrutura) +
+              " | modos=" + JSON.stringify(escolha.modos) +
+              "\nResultado: " + fmt(hist[idx]) +
+              "\nJogo:      " + fmt(jogoVencedor.jogo)
+            );
+          }
+
+          if(idx < inicio+30 || idx > hist.length-10){
+            linhasLog.push(
+              "Concurso " + (idx+1) +
+              " | melhor=" + melhor +
+              " | estrutura_base15=" + estruturaToStr(escolha.estrutura) +
+              " | janelas=L1:10 L2:10 L3:5 L4:10"
+            );
+          }
+        }
+
+        let testados = hist.length - inicio;
+        let out = [];
+        out.push("BACKTEST HONESTO FRANKSTEIN 4L — CONFERÊNCIA 14/15");
+        out.push("");
+        out.push("Regra do teste:");
+        out.push("- cada concurso é testado usando apenas o histórico anterior");
+        out.push("- sem memória futura");
+        out.push("- janelas estatísticas: L1=10 | L2=10 | L3=5 | L4=10");
+        out.push("- conferência extra: imprime concursos com 15 e 14 pontos");
+        out.push("");
+        out.push("Concursos testados: " + testados);
+        out.push("");
+        out.push("RESULTADO BACKTEST");
+        Object.keys(total).map(Number).sort((a,b)=>b-a).forEach(p=>{
+          let qtd = total[p];
+          let perc = testados ? ((qtd/testados)*100).toFixed(2) : "0.00";
+          out.push(p + " pontos: " + qtd + " (" + perc + "%)");
+        });
+
+        out.push("");
+        out.push("CONFERÊNCIA DOS 15 PONTOS");
+        if(eventos15.length){
+          out.push(...eventos15);
+        }else{
+          out.push("Nenhum 15 encontrado.");
+        }
+
+        out.push("");
+        out.push("CONFERÊNCIA DOS 14 PONTOS");
+        if(eventos14.length){
+          out.push(...eventos14);
+        }else{
+          out.push("Nenhum 14 encontrado.");
+        }
+
+        out.push("");
+        out.push("AMOSTRA DE CONCURSOS");
+        out.push(...linhasLog);
+
+        document.getElementById("out").textContent = out.join("\n\n");
+        setStatus("Backtest com conferência concluído.", "green");
+      }catch(e){
+        setStatus("Erro: " + e.message, "red");
+      }
+    },80);
+  }catch(e){
+    setStatus("Erro: " + e.message, "red");
+  }
+}
+
+
+function copiarJogos(){
+  let texto = "";
+
+  // 1) Preferência: texto limpo dos jogos, criado no gerar()
+  if(typeof ultimoJogosTexto !== "undefined" && String(ultimoJogosTexto).trim()){
+    texto = String(ultimoJogosTexto).trim();
+  }
+
+  // 2) Fallback: área "Jogos para exportar"
+  if(!texto){
+    let el = document.getElementById("jogosOut");
+    if(el && (el.innerText || el.textContent).trim()){
+      texto = (el.innerText || el.textContent).trim();
+    }
+  }
+
+  // 3) Fallback: relatório completo, pegando linhas com Jogo XX:
+  if(!texto){
+    let out = document.getElementById("out");
+    let bruto = out ? (out.innerText || out.textContent || "") : "";
+    let linhas = bruto.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+    let jogos = linhas.filter(l=>/^Jogo\s*\d+\s*:/i.test(l)).map(l=>{
+      let p = l.indexOf(":");
+      return p >= 0 ? l.slice(p+1).trim() : l.trim();
+    });
+    texto = jogos.join("\n").trim();
+  }
+
+  if(!texto){
+    alert("Gere os jogos primeiro.");
+    return;
+  }
+
+  function fallback(t){
+    let temp = document.createElement("textarea");
+    temp.value = t;
+    temp.style.position = "fixed";
+    temp.style.left = "-9999px";
+    temp.style.top = "0";
+    document.body.appendChild(temp);
+    temp.focus();
+    temp.select();
+
+    let ok = false;
+    try{ ok = document.execCommand("copy"); }catch(e){ ok = false; }
+
+    document.body.removeChild(temp);
+
+    if(ok){
+      setStatus("Jogos copiados.", "green");
+    }else{
+      let area = document.getElementById("jogosOut") || document.getElementById("out");
+      if(area) area.textContent = t;
+      alert("Não consegui copiar automaticamente. Os jogos ficaram na tela para copiar manualmente.");
+    }
+  }
+
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(texto).then(()=>{
+      setStatus("Jogos copiados.", "green");
+    }).catch(()=>{
+      fallback(texto);
+    });
+  }else{
+    fallback(texto);
+  }
+}
+
+
+function baixarJogos(){
+  if(!ultimoJogosTexto){
+    alert("Gere os jogos primeiro.");
+    return;
+  }
+  let blob = new Blob([ultimoJogosTexto],{type:"text/plain;charset=utf-8"});
+  let a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "jogos_frankstein_4l.txt";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+</script>
+<script>
+  // Registra o service worker (permite instalar o app e abrir como aplicativo)
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
+  }
+</script>
+</body>
+</html>
